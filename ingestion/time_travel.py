@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import argparse
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import duckdb
 
@@ -24,7 +24,7 @@ def inspect_time_travel(table_identifier: str) -> None:
         return
 
     for idx, snap in enumerate(snapshots, start=1):
-        ts_utc = datetime.fromtimestamp(snap.timestamp_ms / 1000, tz=timezone.utc).strftime(
+        ts_utc = datetime.fromtimestamp(snap.timestamp_ms / 1000, tz=UTC).strftime(
             "%Y-%m-%d %H:%M:%S UTC"
         )
         summary = snap.summary

@@ -1,8 +1,9 @@
 """Assets Dagster conectando Bronze (dlt + Iceberg), Silver/Gold (dbt Core) e Serving (Iceberg + Metabase)."""
 
 import subprocess
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any
 
 from dagster import (
     AssetExecutionContext,

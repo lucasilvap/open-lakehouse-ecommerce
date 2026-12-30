@@ -1,6 +1,6 @@
 """Asset Checks de observabilidade e qualidade de dados no Dagster."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import duckdb
 from dagster import AssetCheckResult, AssetCheckSeverity, AssetKey, MetadataValue, asset_check
@@ -79,8 +79,8 @@ def check_gold_orders_freshness() -> AssetCheckResult:
 
     latest_ts: datetime = row[0]
     if latest_ts.tzinfo is None:
-        latest_ts = latest_ts.replace(tzinfo=timezone.utc)
-    now_utc = datetime.now(timezone.utc)
+        latest_ts = latest_ts.replace(tzinfo=UTC)
+    now_utc = datetime.now(UTC)
     age_hours = round(max((now_utc - latest_ts).total_seconds() / 3600.0, 0.0), 3)
     passed = age_hours <= max_age_hours
 

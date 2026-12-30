@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timezone
-from typing import Any, Iterator
+from collections.abc import Iterator
+from datetime import UTC, datetime
+from typing import Any
 
 import dlt
 import requests
@@ -21,7 +22,7 @@ FALLBACK_RATES_FROM_USD: dict[str, float] = {
 
 def fetch_fx_rates(api_url: str, timeout_sec: int = 10) -> list[dict[str, Any]]:
     """Consulta a API Frankfurter e normaliza taxas em relação ao USD."""
-    now_utc = datetime.now(timezone.utc)
+    now_utc = datetime.now(UTC)
     rate_date = now_utc.date().isoformat()
     source_system = "frankfurter_api"
     rates: dict[str, float] = {"USD": 1.0}
@@ -34,7 +35,7 @@ def fetch_fx_rates(api_url: str, timeout_sec: int = 10) -> list[dict[str, Any]]:
         api_rates = payload.get("rates", {})
         for currency, value in api_rates.items():
             rates[str(currency).upper()] = float(value)
-    except Exception as exc:
+    except (requests.RequestException, ValueError, TypeError) as exc:
         LOGGER.warning(
             "Falha ao consultar API pública de câmbio (%s). Aplicando fallback determinístico: %s",
             api_url,

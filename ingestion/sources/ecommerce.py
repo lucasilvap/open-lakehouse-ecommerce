@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import json
 import random
-from datetime import datetime, timedelta, timezone
+from collections.abc import Iterator
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any
 
 import dlt
 from faker import Faker
@@ -71,7 +72,7 @@ def _generate_ecommerce_dataset(seed: int, num_orders: int) -> dict[str, list[di
     fake = Faker("pt_BR")
     fake.seed_instance(seed)
 
-    base_now = (datetime.now(timezone.utc) - timedelta(days=1)).replace(
+    base_now = (datetime.now(UTC) - timedelta(days=1)).replace(
         minute=0, second=0, microsecond=0
     )
     start_date = base_now - timedelta(days=90)
@@ -169,7 +170,7 @@ def _generate_incremental_delta(
     fake = Faker("pt_BR")
     fake.seed_instance(seed + next_batch * 1009)
 
-    batch_ts = datetime.now(timezone.utc).replace(microsecond=0)
+    batch_ts = datetime.now(UTC).replace(microsecond=0)
     last_customer_num = int(state["last_customer_num"])
     last_order_num = int(state["last_order_num"])
     last_item_num = int(state["last_item_num"])
@@ -316,7 +317,7 @@ def prepare_ecommerce_batch(
             "last_customer_num": len(dataset["customers"]),
             "last_order_num": len(dataset["orders"]),
             "last_item_num": len(dataset["order_items"]),
-            "last_run_at_utc": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
+            "last_run_at_utc": datetime.now(UTC).replace(microsecond=0).isoformat(),
             "open_orders": open_orders[:200],
             "last_batch_summary": {
                 "mode": "initial_backfill",
