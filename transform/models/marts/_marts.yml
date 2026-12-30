@@ -1,0 +1,254 @@
+version: 2
+
+models:
+  - name: dim_customers
+    description: "Dimensão de clientes (Star Schema) com métricas agregadas de LTV."
+    access: public
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: customer_id
+        data_type: varchar
+        constraints:
+          - type: not_null
+        data_tests:
+          - unique
+          - not_null
+      - name: full_name
+        data_type: varchar
+        constraints:
+          - type: not_null
+      - name: email
+        data_type: varchar
+        constraints:
+          - type: not_null
+      - name: city
+        data_type: varchar
+      - name: state_code
+        data_type: varchar
+      - name: country_code
+        data_type: varchar
+      - name: customer_segment
+        data_type: varchar
+        data_tests:
+          - accepted_values:
+              values: ["consumer", "corporate", "vip"]
+      - name: created_at_utc
+        data_type: timestamp
+      - name: first_order_at_utc
+        data_type: timestamp
+      - name: last_order_at_utc
+        data_type: timestamp
+      - name: total_orders
+        data_type: bigint
+        constraints:
+          - type: not_null
+      - name: lifetime_net_revenue_usd
+        data_type: double
+        constraints:
+          - type: not_null
+      - name: lifetime_net_revenue_brl
+        data_type: double
+        constraints:
+          - type: not_null
+
+  - name: dim_products
+    description: "Dimensão de produtos (Star Schema) com custos, preço de lista e margem unitária."
+    access: public
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: product_id
+        data_type: varchar
+        constraints:
+          - type: not_null
+        data_tests:
+          - unique
+          - not_null
+      - name: sku
+        data_type: varchar
+        constraints:
+          - type: not_null
+        data_tests:
+          - unique
+      - name: product_name
+        data_type: varchar
+        constraints:
+          - type: not_null
+      - name: category
+        data_type: varchar
+        constraints:
+          - type: not_null
+      - name: unit_cost_usd
+        data_type: double
+        constraints:
+          - type: not_null
+      - name: list_price_usd
+        data_type: double
+        constraints:
+          - type: not_null
+      - name: unit_margin_usd
+        data_type: double
+        constraints:
+          - type: not_null
+      - name: margin_pct
+        data_type: double
+        constraints:
+          - type: not_null
+      - name: is_active
+        data_type: boolean
+        constraints:
+          - type: not_null
+
+  - name: fct_orders
+    description: "Tabela fato de pedidos com receita normalizada em USD e BRL, frete, desconto e margem."
+    access: public
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: order_id
+        data_type: varchar
+        constraints:
+          - type: not_null
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        data_type: varchar
+        constraints:
+          - type: not_null
+        data_tests:
+          - relationships:
+              to: ref('dim_customers')
+              field: customer_id
+      - name: order_status
+        data_type: varchar
+        constraints:
+          - type: not_null
+      - name: payment_method
+        data_type: varchar
+        constraints:
+          - type: not_null
+      - name: currency_code
+        data_type: varchar
+        constraints:
+          - type: not_null
+      - name: order_date_utc
+        data_type: date
+        constraints:
+          - type: not_null
+      - name: ordered_at_utc
+        data_type: timestamp
+        constraints:
+          - type: not_null
+      - name: updated_at_utc
+        data_type: timestamp
+        constraints:
+          - type: not_null
+      - name: item_count
+        data_type: bigint
+        constraints:
+          - type: not_null
+      - name: total_units
+        data_type: bigint
+        constraints:
+          - type: not_null
+      - name: gross_amount_usd
+        data_type: double
+        constraints:
+          - type: not_null
+      - name: discount_amount_usd
+        data_type: double
+        constraints:
+          - type: not_null
+      - name: shipping_amount_usd
+        data_type: double
+        constraints:
+          - type: not_null
+      - name: net_revenue_usd
+        data_type: double
+        constraints:
+          - type: not_null
+      - name: net_revenue_brl
+        data_type: double
+        constraints:
+          - type: not_null
+      - name: gross_margin_usd
+        data_type: double
+        constraints:
+          - type: not_null
+
+  - name: fct_daily_revenue
+    description: "Mart executivo diário de receita, volume de pedidos e ticket médio por método de pagamento e status."
+    access: public
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: order_date_utc
+        data_type: date
+        constraints:
+          - type: not_null
+      - name: payment_method
+        data_type: varchar
+        constraints:
+          - type: not_null
+      - name: order_status
+        data_type: varchar
+        constraints:
+          - type: not_null
+      - name: total_orders
+        data_type: bigint
+        constraints:
+          - type: not_null
+      - name: total_units
+        data_type: bigint
+        constraints:
+          - type: not_null
+      - name: gross_revenue_usd
+        data_type: double
+        constraints:
+          - type: not_null
+      - name: total_discount_usd
+        data_type: double
+        constraints:
+          - type: not_null
+      - name: net_revenue_usd
+        data_type: double
+        constraints:
+          - type: not_null
+      - name: net_revenue_brl
+        data_type: double
+        constraints:
+          - type: not_null
+      - name: gross_margin_usd
+        data_type: double
+        constraints:
+          - type: not_null
+      - name: avg_order_value_usd
+        data_type: double
+        constraints:
+          - type: not_null
+      - name: last_updated_at_utc
+        data_type: timestamp
+        constraints:
+          - type: not_null
+
+unit_tests:
+  - name: test_fct_daily_revenue_aggregation
+    model: fct_daily_revenue
+    description: "Valida agregação diária de pedidos, receita líquida e ticket médio."
+    overrides:
+      macros:
+        is_incremental: false
+    given:
+      - input: ref('fct_orders')
+        rows:
+          - {order_id: "ORD-1", customer_id: "C1", order_status: "completed", payment_method: "pix", currency_code: "BRL", order_date_utc: "2026-09-01", ordered_at_utc: "2026-09-01 10:00:00", updated_at_utc: "2026-09-01 12:00:00", item_count: 1, total_units: 2, gross_amount_usd: 200.0, discount_amount_usd: 20.0, shipping_amount_usd: 10.0, net_revenue_usd: 180.0, net_revenue_brl: 990.0, gross_margin_usd: 80.0}
+          - {order_id: "ORD-2", customer_id: "C2", order_status: "completed", payment_method: "pix", currency_code: "BRL", order_date_utc: "2026-09-01", ordered_at_utc: "2026-09-01 14:00:00", updated_at_utc: "2026-09-01 15:00:00", item_count: 2, total_units: 3, gross_amount_usd: 120.0, discount_amount_usd: 0.0, shipping_amount_usd: 8.0, net_revenue_usd: 120.0, net_revenue_brl: 660.0, gross_margin_usd: 50.0}
+    expect:
+      rows:
+        - {order_date_utc: "2026-09-01", payment_method: "pix", order_status: "completed", total_orders: 2, total_units: 5, gross_revenue_usd: 320.0, total_discount_usd: 20.0, net_revenue_usd: 300.0, net_revenue_brl: 1650.0, gross_margin_usd: 130.0, avg_order_value_usd: 150.0, last_updated_at_utc: "2026-09-01 15:00:00"}

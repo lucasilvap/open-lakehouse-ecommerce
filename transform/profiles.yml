@@ -1,0 +1,22 @@
+open_lakehouse:
+  target: "{{ env_var('DBT_TARGET', 'dev') }}"
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('DUCKDB_PATH', '/data/warehouse/lakehouse_rustfs.duckdb') }}"
+      threads: 4
+      extensions:
+        - httpfs
+        - iceberg
+        - postgres
+      settings:
+        s3_region: "{{ env_var('AWS_REGION', 'us-east-1') }}"
+        s3_endpoint: "rustfs:9000"
+        s3_access_key_id: "{{ env_var('S3_ACCESS_KEY', 'rustfsadmin') }}"
+        s3_secret_access_key: "{{ env_var('S3_SECRET_KEY', 'rustfs_dev_pass') }}"
+        s3_use_ssl: false
+        s3_url_style: path
+    ci:
+      type: duckdb
+      path: "{{ env_var('CI_DUCKDB_PATH', '/tmp/open_lakehouse_ci.duckdb') }}"
+      threads: 2

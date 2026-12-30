@@ -1,0 +1,277 @@
+name: open-lakehouse-ecommerce
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+x-dagster-env: &dagster-env
+  POSTGRES_USER: ${POSTGRES_USER:-lakehouse}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-lakehouse_dev_pass}
+  POSTGRES_HOST: postgres
+  POSTGRES_PORT: 5432
+  S3_ACCESS_KEY: ${S3_ACCESS_KEY:-rustfsadmin}
+  S3_SECRET_KEY: ${S3_SECRET_KEY:-rustfs_dev_pass}
+  S3_ENDPOINT: http://rustfs:9000
+  S3_BUCKET: ${S3_BUCKET:-lakehouse}
+  AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY:-rustfsadmin}
+  AWS_SECRET_ACCESS_KEY: ${S3_SECRET_KEY:-rustfs_dev_pass}
+  AWS_REGION: ${AWS_REGION:-us-east-1}
+  ICEBERG_REST_URI: http://iceberg-rest:8181
+  ICEBERG_WAREHOUSE: ${ICEBERG_WAREHOUSE:-s3://lakehouse/warehouse}
+  DUCKDB_PATH: ${DUCKDB_PATH:-/data/warehouse/lakehouse_rustfs.duckdb}
+  DLT_STATE_DIR: ${DLT_STATE_DIR:-/data/warehouse/dlt_state_rustfs}
+  DBT_PROFILES_DIR: /opt/dagster/app/transform
+  DBT_TARGET: ${DBT_TARGET:-dev}
+  DAGSTER_HOME: /opt/dagster/dagster_home
+  ECOMMERCE_SEED: ${ECOMMERCE_SEED:-42}
+  ECOMMERCE_INITIAL_ORDERS: ${ECOMMERCE_INITIAL_ORDERS:-500}
+  ECOMMERCE_INCREMENTAL_ORDERS: ${ECOMMERCE_INCREMENTAL_ORDERS:-50}
+  FX_API_URL: ${FX_API_URL:-https://api.frankfurter.app/latest?from=USD&to=BRL,EUR,GBP}
+
+services:
+  # ----------------------------------------------------------------------------
+  # 1. PostgreSQL: metadados (Dagster + Metabase) e camada Gold Serving (analytics)
+  # ----------------------------------------------------------------------------
+  postgres:
+    image: postgres:16-alpine
+    container_name: lakehouse-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-lakehouse}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-lakehouse_dev_pass}
+      POSTGRES_DB: postgres
+    ports:
+      - "${POSTGRES_HOST_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./docker/postgres/init-databases.sql:/docker-entrypoint-initdb.d/01-init-databases.sql:ro
+    networks:
+      - lakehouse-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-lakehouse} -d analytics"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    logging: *default-logging
+
+  # ----------------------------------------------------------------------------
+  # 2. RustFS: Object Storage S3-compatible em Rust (Apache 2.0) com Web Console
+  # ----------------------------------------------------------------------------
+  rustfs:
+    image: rustfs/rustfs:latest
+    container_name: lakehouse-rustfs
+    restart: unless-stopped
+    environment:
+      RUSTFS_ACCESS_KEY: ${S3_ACCESS_KEY:-rustfsadmin}
+      RUSTFS_SECRET_KEY: ${S3_SECRET_KEY:-rustfs_dev_pass}
+      RUSTFS_ADDRESS: ":9000"
+      RUSTFS_CONSOLE_ADDRESS: ":9001"
+      RUSTFS_CONSOLE_ENABLE: "true"
+      RUSTFS_VOLUMES: /data
+    ports:
+      - "${S3_API_PORT:-9000}:9000"
+      - "${S3_CONSOLE_PORT:-9001}:9001"
+    volumes:
+      - rustfs-data:/data
+    networks:
+      - lakehouse-net
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:9000/health/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    logging: *default-logging
+
+  # Init container S3 padrão (via boto3) para criar o bucket inicial no RustFS
+  rustfs-init:
+    image: open-lakehouse-platform:latest
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    container_name: lakehouse-rustfs-init
+    depends_on:
+      rustfs:
+        condition: service_healthy
+    environment:
+      S3_ENDPOINT: http://rustfs:9000
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-rustfsadmin}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:-rustfs_dev_pass}
+      S3_BUCKET: ${S3_BUCKET:-lakehouse}
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+    command:
+      - python
+      - -c
+      - |
+        import os, boto3
+        from botocore.exceptions import ClientError
+        s3 = boto3.client(
+            "s3",
+            endpoint_url=os.environ["S3_ENDPOINT"],
+            aws_access_key_id=os.environ["S3_ACCESS_KEY"],
+            aws_secret_access_key=os.environ["S3_SECRET_KEY"],
+            region_name=os.environ["AWS_REGION"],
+        )
+        bucket = os.environ["S3_BUCKET"]
+        try:
+            s3.head_bucket(Bucket=bucket)
+            print(f"Bucket RustFS já existe: {bucket}")
+        except ClientError:
+            s3.create_bucket(Bucket=bucket)
+            print(f"Bucket RustFS criado: {bucket}")
+    networks:
+      - lakehouse-net
+    logging: *default-logging
+
+  # ----------------------------------------------------------------------------
+  # 3. Apache Iceberg REST Catalog: governança e snapshots de tabelas Iceberg
+  # ----------------------------------------------------------------------------
+  iceberg-rest:
+    image: tabulario/iceberg-rest:1.6.0
+    container_name: lakehouse-iceberg-rest
+    restart: unless-stopped
+    depends_on:
+      rustfs-init:
+        condition: service_completed_successfully
+    environment:
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY:-rustfsadmin}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_KEY:-rustfs_dev_pass}
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+      CATALOG_WAREHOUSE: ${ICEBERG_WAREHOUSE:-s3://lakehouse/warehouse}
+      CATALOG_IO__IMPL: org.apache.iceberg.aws.s3.S3FileIO
+      CATALOG_S3_ENDPOINT: http://rustfs:9000
+      CATALOG_S3_PATH__STYLE__ACCESS: "true"
+      CATALOG_CATALOG__IMPL: org.apache.iceberg.jdbc.JdbcCatalog
+      CATALOG_URI: jdbc:sqlite:file:/home/iceberg/catalog_rustfs.db
+    ports:
+      - "${ICEBERG_REST_PORT:-8181}:8181"
+    volumes:
+      - iceberg-catalog-data:/home/iceberg
+    networks:
+      - lakehouse-net
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8181 && printf 'GET /v1/config HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q '200 OK' <&3"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    logging: *default-logging
+
+  # ----------------------------------------------------------------------------
+  # 4. Dagster Webserver: UI, linhagem de assets (dlt + Iceberg + dbt) e triggers
+  # ----------------------------------------------------------------------------
+  dagster-webserver:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: open-lakehouse-platform:latest
+    container_name: lakehouse-dagster-webserver
+    restart: unless-stopped
+    command:
+      - dagster-webserver
+      - -h
+      - 0.0.0.0
+      - -p
+      - "3000"
+      - -w
+      - /opt/dagster/dagster_home/workspace.yaml
+    depends_on:
+      postgres:
+        condition: service_healthy
+      iceberg-rest:
+        condition: service_healthy
+    environment: *dagster-env
+    ports:
+      - "${DAGSTER_PORT:-3000}:3000"
+    volumes:
+      - ./ingestion:/opt/dagster/app/ingestion
+      - ./transform:/opt/dagster/app/transform
+      - ./orchestration:/opt/dagster/app/orchestration
+      - ./scripts:/opt/dagster/app/scripts
+      - ./tests:/opt/dagster/app/tests
+      - duckdb-data:/data/warehouse
+      - dagster-storage:/opt/dagster/dagster_home/storage
+    networks:
+      - lakehouse-net
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:3000/server_info >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 25s
+    logging: *default-logging
+
+  # ----------------------------------------------------------------------------
+  # 5. Dagster Daemon: executa schedules, sensors e fila de runs
+  # ----------------------------------------------------------------------------
+  dagster-daemon:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: open-lakehouse-platform:latest
+    container_name: lakehouse-dagster-daemon
+    restart: unless-stopped
+    command:
+      - dagster-daemon
+      - run
+      - -w
+      - /opt/dagster/dagster_home/workspace.yaml
+    depends_on:
+      dagster-webserver:
+        condition: service_healthy
+    environment: *dagster-env
+    volumes:
+      - ./ingestion:/opt/dagster/app/ingestion
+      - ./transform:/opt/dagster/app/transform
+      - ./orchestration:/opt/dagster/app/orchestration
+      - ./scripts:/opt/dagster/app/scripts
+      - ./tests:/opt/dagster/app/tests
+      - duckdb-data:/data/warehouse
+      - dagster-storage:/opt/dagster/dagster_home/storage
+    networks:
+      - lakehouse-net
+    logging: *default-logging
+
+  # ----------------------------------------------------------------------------
+  # 6. Metabase: BI open source conectado à camada Gold Serving
+  # ----------------------------------------------------------------------------
+  metabase:
+    image: metabase/metabase:latest
+    container_name: lakehouse-metabase
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      MB_DB_TYPE: postgres
+      MB_DB_DBNAME: metabase
+      MB_DB_PORT: 5432
+      MB_DB_USER: ${POSTGRES_USER:-lakehouse}
+      MB_DB_PASS: ${POSTGRES_PASSWORD:-lakehouse_dev_pass}
+      MB_DB_HOST: postgres
+      JAVA_OPTS: "-Xmx1024m"
+    ports:
+      - "${METABASE_PORT:-3001}:3000"
+    networks:
+      - lakehouse-net
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:3000/api/health | grep -q ok || exit 1"]
+      interval: 20s
+      timeout: 10s
+      retries: 15
+      start_period: 60s
+    logging: *default-logging
+
+networks:
+  lakehouse-net:
+    driver: bridge
+
+volumes:
+  postgres-data:
+  rustfs-data:
+  iceberg-catalog-data:
+  duckdb-data:
+  dagster-storage:

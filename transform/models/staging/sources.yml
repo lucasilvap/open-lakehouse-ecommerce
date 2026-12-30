@@ -1,0 +1,41 @@
+version: 2
+
+sources:
+  - name: bronze_ecommerce
+    description: "Dados brutos transacionais de e-commerce ingeridos via dlt em Parquet no RustFS."
+    meta:
+      external_location: "read_parquet('{{ env_var('BRONZE_BASE_PATH', 's3://' ~ env_var('S3_BUCKET', 'lakehouse') ~ '/bronze') }}/ecommerce/{name}/*.parquet', union_by_name=true)"
+    tables:
+      - name: customers
+        description: "Cadastro bruto de clientes."
+        meta:
+          dagster:
+            asset_key: ["bronze", "customers"]
+      - name: products
+        description: "Catálogo bruto de produtos."
+        meta:
+          dagster:
+            asset_key: ["bronze", "products"]
+      - name: orders
+        description: "Pedidos brutos de e-commerce em múltiplas moedas."
+        config:
+          event_time: ordered_at
+        meta:
+          dagster:
+            asset_key: ["bronze", "orders"]
+      - name: order_items
+        description: "Itens individuais de cada pedido."
+        meta:
+          dagster:
+            asset_key: ["bronze", "order_items"]
+
+  - name: bronze_fx
+    description: "Taxas de câmbio diárias obtidas via API pública Frankfurter e armazenadas no RustFS."
+    meta:
+      external_location: "read_parquet('{{ env_var('BRONZE_BASE_PATH', 's3://' ~ env_var('S3_BUCKET', 'lakehouse') ~ '/bronze') }}/fx/{name}/*.parquet', union_by_name=true)"
+    tables:
+      - name: fx_rates
+        description: "Cotações de moedas em relação ao USD."
+        meta:
+          dagster:
+            asset_key: ["bronze", "fx_rates"]

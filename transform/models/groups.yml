@@ -1,0 +1,11 @@
+version: 2
+
+groups:
+  - name: data_platform_staging
+    owner:
+      name: Data Platform Team
+      email: data-platform@example-commerce.com
+  - name: analytics_marts
+    owner:
+      name: Analytics Engineering Team
+      email: analytics@example-commerce.com

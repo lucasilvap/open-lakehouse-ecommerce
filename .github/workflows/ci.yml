@@ -1,0 +1,63 @@
+name: CI - Open Lakehouse Data Platform
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  python-lint-and-tests:
+    name: Lint (Ruff) e Testes Unitários (Pytest)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Instalar dependências do projeto e ferramentas de qualidade
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Executar Ruff (lint)
+        run: ruff check ingestion orchestration scripts tests
+
+      - name: Executar Pytest
+        run: pytest -v
+
+  dbt-ci-pipeline:
+    name: dbt Core CI (Parse, Backfill, Incremental CDC, Contratos e Unit Tests)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Instalar dependências do projeto
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+
+      - name: Validar dbt Core ponta a ponta com fixtures locais
+        run: python scripts/ci_dbt_unit_tests.py
+
+  docker-compose-validate:
+    name: Validar Docker Compose
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Validar sintaxe e resolução de variáveis do docker-compose.yml
+        run: docker compose --env-file .env.example config --quiet

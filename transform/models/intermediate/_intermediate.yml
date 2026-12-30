@@ -1,0 +1,32 @@
+version: 2
+
+models:
+  - name: int_order_items_enriched
+    description: "Itens de pedidos enriquecidos com categoria de produto, conversão para USD e BRL e margem bruta."
+    columns:
+      - name: order_item_id
+        data_tests:
+          - unique
+          - not_null
+
+unit_tests:
+  - name: test_int_order_items_enriched_fx_conversion
+    model: int_order_items_enriched
+    description: "Valida conversão de moeda BRL -> USD -> BRL e cálculo de custo e margem bruta."
+    given:
+      - input: ref('stg_order_items')
+        rows:
+          - {order_item_id: "ITEM-001", order_id: "ORD-001", product_id: "PROD-001", quantity: 2, unit_price_local: 550.0, updated_at_utc: "2026-09-01 12:00:00"}
+      - input: ref('stg_orders')
+        rows:
+          - {order_id: "ORD-001", customer_id: "CUST-001", order_status: "completed", payment_method: "pix", currency_code: "BRL", shipping_amount_local: 55.0, discount_amount_local: 0.0, ordered_at_utc: "2026-09-01 10:00:00", updated_at_utc: "2026-09-01 12:00:00"}
+      - input: ref('stg_products')
+        rows:
+          - {product_id: "PROD-001", sku: "ELEC-001", product_name: "Monitor", category: "Eletrônicos", unit_cost_usd: 60.0, list_price_usd: 100.0, is_active: true, updated_at_utc: "2026-09-01 00:00:00"}
+      - input: ref('stg_fx_rates')
+        rows:
+          - {rate_id: "2026-09-01_USD_BRL", rate_date: "2026-09-01", base_currency: "USD", target_currency: "BRL", rate_per_usd: 5.5, usd_per_unit: 0.181818, source_system: "test", ingested_at_utc: "2026-09-01 09:00:00"}
+          - {rate_id: "2026-09-01_USD_USD", rate_date: "2026-09-01", base_currency: "USD", target_currency: "USD", rate_per_usd: 1.0, usd_per_unit: 1.0, source_system: "test", ingested_at_utc: "2026-09-01 09:00:00"}
+    expect:
+      rows:
+        - {order_item_id: "ITEM-001", order_id: "ORD-001", product_id: "PROD-001", gross_amount_local: 1100.0, gross_amount_usd: 200.0, gross_amount_brl: 1100.0, total_cost_usd: 120.0, gross_margin_usd: 80.0}

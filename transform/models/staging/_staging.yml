@@ -1,0 +1,78 @@
+version: 2
+
+models:
+  - name: stg_customers
+    description: "Clientes padronizados da camada Bronze com timestamps em UTC."
+    columns:
+      - name: customer_id
+        data_tests:
+          - unique
+          - not_null
+      - name: email
+        data_tests:
+          - not_null
+      - name: customer_segment
+        data_tests:
+          - accepted_values:
+              values: ["consumer", "corporate", "vip"]
+
+  - name: stg_products
+    description: "Catálogo de produtos padronizado com custos e preços de lista em USD."
+    columns:
+      - name: product_id
+        data_tests:
+          - unique
+          - not_null
+      - name: sku
+        data_tests:
+          - unique
+          - not_null
+
+  - name: stg_orders
+    description: "Pedidos padronizados em moeda original e timestamps UTC."
+    columns:
+      - name: order_id
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('stg_customers')
+              field: customer_id
+      - name: order_status
+        data_tests:
+          - accepted_values:
+              values: ["completed", "shipped", "processing", "cancelled", "refunded"]
+
+  - name: stg_order_items
+    description: "Itens de pedidos padronizados."
+    columns:
+      - name: order_item_id
+        data_tests:
+          - unique
+          - not_null
+      - name: order_id
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('stg_orders')
+              field: order_id
+      - name: product_id
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('stg_products')
+              field: product_id
+
+  - name: stg_fx_rates
+    description: "Taxas de câmbio padronizadas tendo USD como moeda base."
+    columns:
+      - name: rate_id
+        data_tests:
+          - unique
+          - not_null
+      - name: target_currency
+        data_tests:
+          - not_null

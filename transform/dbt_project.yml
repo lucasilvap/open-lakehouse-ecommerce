@@ -1,0 +1,34 @@
+name: open_lakehouse
+version: "1.0.0"
+config-version: 2
+
+profile: open_lakehouse
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+models:
+  open_lakehouse:
+    staging:
+      +materialized: view
+      +schema: silver_staging
+      +group: data_platform_staging
+      +tags: ["silver", "staging"]
+    intermediate:
+      +materialized: view
+      +schema: silver_intermediate
+      +group: data_platform_staging
+      +tags: ["silver", "intermediate"]
+    marts:
+      +materialized: table
+      +schema: gold
+      +group: analytics_marts
+      +tags: ["gold", "marts"]

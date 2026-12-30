@@ -1,0 +1,23 @@
+# Ambiente e segredos
+.env
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Artefatos locais de dados e dbt
+data/
+transform/target/
+transform/dbt_packages/
+transform/logs/
+transform/.user.yml
+*.duckdb
+*.duckdb.wal
+.dlt/
+.dagster/
+
+# OS / IDE
+.DS_Store
+.vscode/
+.idea/
