@@ -1,0 +1,24 @@
+{
+  "name": "open-lakehouse-video",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Vídeo walkthrough narrado em PT-BR do projeto Open Lakehouse E-Commerce usando Remotion",
+  "scripts": {
+    "dev": "remotion studio src/index.ts",
+    "generate-audio": ".venv/bin/python scripts/generate_story_audio.py && .venv/bin/python scripts/generate_bridge_audio.py && .venv/bin/python scripts/generate_portal_sfx.py",
+    "render": "remotion render src/index.ts OpenLakehouseWalkthrough out/open-lakehouse-walkthrough.mp4 --codec=h264 --pixel-format=yuv420p",
+    "render:story": "remotion render src/index.ts LakehouseStoryCartoon out/open-lakehouse-historinha.mp4 --codec=h264 --pixel-format=yuv420p"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.260",
+    "@remotion/transitions": "^4.0.260",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.260"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.1",
+    "@types/react-dom": "^18.3.1",
+    "typescript": "^5.4.5"
+  }
+}

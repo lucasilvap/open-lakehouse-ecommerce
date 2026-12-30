@@ -21,3 +21,10 @@ transform/.user.yml
 .DS_Store
 .vscode/
 .idea/
+
+# Vídeo Remotion (dependências, áudios gerados e renders pesados)
+video/node_modules/
+video/.venv/
+video/out/
+video/public/audio/
+video/public/story_audio/

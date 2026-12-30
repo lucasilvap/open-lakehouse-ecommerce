@@ -1,0 +1,55 @@
+{
+  "fps": 30,
+  "bridges": [
+    {
+      "stageNumber": 1,
+      "speaker": "bia",
+      "caption": "Olha na prática: o pedido ORD-501 virou Parquet e já aparece organizado no Console do RustFS!",
+      "audioFile": "story_audio/bridge_01_bia.mp3",
+      "audioStartFrame": 22,
+      "audioDurationFrames": 234,
+      "durationInFrames": 307,
+      "totalSec": 10.23
+    },
+    {
+      "stageNumber": 2,
+      "speaker": "narrador",
+      "caption": "Na tabela Gold do DuckDB, o update CDC já atualizou o status e converteu o valor para dólar e real, com 46 testes aprovados.",
+      "audioFile": "story_audio/bridge_02_narrador.mp3",
+      "audioStartFrame": 22,
+      "audioDurationFrames": 296,
+      "durationInFrames": 368,
+      "totalSec": 12.27
+    },
+    {
+      "stageNumber": 3,
+      "speaker": "bia",
+      "caption": "Aqui no Dagster você acompanha toda a árvore verde de linhagem e os três Asset Checks passando ao vivo!",
+      "audioFile": "story_audio/bridge_03_bia.mp3",
+      "audioStartFrame": 22,
+      "audioDurationFrames": 207,
+      "durationInFrames": 279,
+      "totalSec": 9.3
+    },
+    {
+      "stageNumber": 4,
+      "speaker": "narrador",
+      "caption": "E no Metabase, o novo pedido já entra nos gráficos na hora: 380 pedidos válidos e mais de dois milhões de reais!",
+      "audioFile": "story_audio/bridge_04_narrador.mp3",
+      "audioStartFrame": 22,
+      "audioDurationFrames": 269,
+      "durationInFrames": 341,
+      "totalSec": 11.37
+    },
+    {
+      "stageNumber": 5,
+      "speaker": "bia",
+      "caption": "Por fim, cada push dispara o GitHub Actions e garante os três jobs verdes antes de publicar!",
+      "audioFile": "story_audio/bridge_05_bia.mp3",
+      "audioStartFrame": 22,
+      "audioDurationFrames": 191,
+      "durationInFrames": 263,
+      "totalSec": 8.77
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "fps": 30,
+  "voice": "pt-BR-AntonioNeural",
+  "transitionFrames": 18,
+  "scenes": [
+    {
+      "id": "intro",
+      "title": "Open Lakehouse E-Commerce",
+      "subtitle": "Arquitetura de Engenharia de Dados 100% Open Source e Containerizada",
+      "audioFile": "audio/scene_01_intro.mp3",
+      "narration": "Conheça o Open Lakehouse E-Commerce: um projeto completo de engenharia de dados, cem por cento open source e totalmente containerizado com Docker Compose.",
+      "audioDurationSec": 9.504,
+      "durationInFrames": 307
+    },
+    {
+      "id": "architecture",
+      "title": "Arquitetura Medallion em Containers",
+      "subtitle": "6 serviços integrados em rede Docker dedicada",
+      "audioFile": "audio/scene_02_architecture.mp3",
+      "narration": "Toda a stack roda localmente em seis serviços integrados: RustFS como object storage compatível com S3, catálogo REST do Apache Iceberg, DuckDB com dbt Core, orquestração no Dagster, PostgreSQL para serving e Metabase para inteligência de negócios.",
+      "audioDurationSec": 17.904,
+      "durationInFrames": 559
+    },
+    {
+      "id": "rustfs_iceberg",
+      "title": "Ingestão Incremental, CDC e Apache Iceberg",
+      "subtitle": "dlt + RustFS S3 + Snapshots versionados com Time Travel",
+      "audioFile": "audio/scene_03_rustfs_iceberg.mp3",
+      "narration": "Na camada Bronze, o dlt extrai pedidos sintéticos e cotações reais de câmbio, gravando arquivos Parquet no RustFS e versionando cada lote no Apache Iceberg. A partir da segunda execução, novos pedidos e atualizações de status CDC entram em modo append, habilitando auditoria histórica com Time Travel entre snapshots.",
+      "audioDurationSec": 20.52,
+      "durationInFrames": 637
+    },
+    {
+      "id": "dbt_quality",
+      "title": "Transformação, Contratos e Testes no dbt Core",
+      "subtitle": "Medallion sobre DuckDB com carga incremental delete+insert",
+      "audioFile": "audio/scene_04_dbt_quality.mp3",
+      "narration": "Nas camadas Silver e Gold, o dbt Core sobre DuckDB deduplica os eventos, aplica modelagem Star Schema com cargas incrementais delete mais insert, reforça Data Contracts obrigatórios e executa trinta e quatro testes de dados, além de testes unitários com mocks.",
+      "audioDurationSec": 16.032,
+      "durationInFrames": 502
+    },
+    {
+      "id": "dagster",
+      "title": "Orquestração e Observabilidade no Dagster",
+      "subtitle": "Lineage ponta a ponta e Asset Checks automáticos",
+      "audioFile": "audio/scene_05_dagster.mp3",
+      "narration": "O Dagster conecta o lineage ponta a ponta, desde cada tabela Bronze até a publicação Gold. Ele também executa Asset Checks automáticos que validam monotonicidade de volume, SLA de freshness e paridade exata entre DuckDB, Apache Iceberg e PostgreSQL.",
+      "audioDurationSec": 16.944,
+      "durationInFrames": 530
+    },
+    {
+      "id": "metabase",
+      "title": "Dashboard Executivo Interativo no Metabase",
+      "subtitle": "Camada Gold Serving no PostgreSQL com Field Filters dinâmicos",
+      "audioFile": "audio/scene_06_metabase.mp3",
+      "narration": "Na ponta final, o Metabase consome a camada Gold sem contenção de locks, entregando um dashboard executivo com KPIs em reais e dólares, receita diária, métodos de pagamento, LTV por segmento e filtros interativos de período, status e segmento de cliente.",
+      "audioDurationSec": 16.536,
+      "durationInFrames": 518
+    },
+    {
+      "id": "cicd_outro",
+      "title": "CI/CD Automatizado no GitHub Actions",
+      "subtitle": "Qualidade contínua pronta para portfólio e produção",
+      "audioFile": "audio/scene_07_cicd_outro.mp3",
+      "narration": "Para fechar com padrão de produção, o repositório no GitHub conta com uma esteira automatizada de CI executando lint com Ruff, testes com Pytest, validação completa do dbt Core e checagem do Docker Compose. Tudo pronto para clonar e rodar com um único comando.",
+      "audioDurationSec": 16.32,
+      "durationInFrames": 511
+    }
+  ]
+}

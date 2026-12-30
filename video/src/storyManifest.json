@@ -1,0 +1,190 @@
+{
+  "fps": 30,
+  "transitionFrames": 18,
+  "bgMusicFile": "story_audio/bg_music.wav",
+  "scenes": [
+    {
+      "id": "chapter_1_order",
+      "chapter": "Capítulo 1",
+      "title": "Nasce um Pedido e Acordam os Contêineres",
+      "durationInFrames": 646,
+      "lines": [
+        {
+          "speaker": "narrador",
+          "speakerName": "Lucas (Engenheiro)",
+          "text": "Imagina só: um cliente clica em comprar na loja e nasce um pedido novinho!",
+          "audioFile": "story_audio/s01_l01_narrador.mp3",
+          "startFrame": 8,
+          "durationFrames": 178,
+          "durationSec": 5.904
+        },
+        {
+          "speaker": "bia",
+          "speakerName": "Bia (Guia de Dados)",
+          "text": "Oi, eu sou a Bia! Com um único comando make up no Docker, acordamos seis contêineres.",
+          "audioFile": "story_audio/s01_l02_bia.mp3",
+          "startFrame": 191,
+          "durationFrames": 186,
+          "durationSec": 6.192
+        },
+        {
+          "speaker": "narrador",
+          "speakerName": "Lucas (Engenheiro)",
+          "text": "Pensa nos contêineres como malinhas mágicas: cada ferramenta já vem instalada dentro da sua, sem brigar uma com a outra!",
+          "audioFile": "story_audio/s01_l03_narrador.mp3",
+          "startFrame": 384,
+          "durationFrames": 234,
+          "durationSec": 7.8
+        }
+      ]
+    },
+    {
+      "id": "chapter_2_bronze",
+      "chapter": "Capítulo 2",
+      "title": "dlt, CDC, Snapshot e a Máquina do Time Travel",
+      "durationInFrames": 1137,
+      "lines": [
+        {
+          "speaker": "narrador",
+          "speakerName": "Lucas (Engenheiro)",
+          "text": "Primeiro entra o dlt, um entregador super organizado em Python. Ele busca os pedidos e o dólar e embala tudo em Parquet, caixinhas compactas lá no cofre do RustFS.",
+          "audioFile": "story_audio/s02_l01_narrador.mp3",
+          "startFrame": 8,
+          "durationFrames": 357,
+          "durationSec": 11.88
+        },
+        {
+          "speaker": "bia",
+          "speakerName": "Bia (Guia de Dados)",
+          "text": "E quando o pedido muda de status? Aí entra o CDC, que captura só o que mudou! Em vez de copiar a loja inteira, ele manda só o bilhetinho da mudança.",
+          "audioFile": "story_audio/s02_l02_bia.mp3",
+          "startFrame": 371,
+          "durationFrames": 300,
+          "durationSec": 9.984
+        },
+        {
+          "speaker": "narrador",
+          "speakerName": "Lucas (Engenheiro)",
+          "text": "E no Apache Iceberg, cada lote vira um snapshot: uma foto Polaroid carimbada com data e hora! Juntando essas fotos, temos o Time Travel, uma máquina do tempo para revisitar o passado sem apagar nada.",
+          "audioFile": "story_audio/s02_l03_narrador.mp3",
+          "startFrame": 677,
+          "durationFrames": 433,
+          "durationSec": 14.424
+        }
+      ]
+    },
+    {
+      "id": "chapter_3_dbt_duck",
+      "chapter": "Capítulo 3",
+      "title": "Chef DuckDB, Contratos e a Estrela Gold",
+      "durationInFrames": 942,
+      "lines": [
+        {
+          "speaker": "narrador",
+          "speakerName": "Lucas (Engenheiro)",
+          "text": "Na cozinha, o pato veloz DuckDB e o livro de receitas SQL do dbt Core limpam duplicidades e convertem todas as moedas.",
+          "audioFile": "story_audio/s03_l01_narrador.mp3",
+          "startFrame": 8,
+          "durationFrames": 270,
+          "durationSec": 9.0
+        },
+        {
+          "speaker": "bia",
+          "speakerName": "Bia (Guia de Dados)",
+          "text": "E quem é esse segurança na porta? São os Data Contracts! Se uma coluna mudar de tipo ou sumir, o porteiro barra na hora junto com quarenta e seis testes.",
+          "audioFile": "story_audio/s03_l02_bia.mp3",
+          "startFrame": 284,
+          "durationFrames": 304,
+          "durationSec": 10.128
+        },
+        {
+          "speaker": "narrador",
+          "speakerName": "Lucas (Engenheiro)",
+          "text": "Aprovado tudo, os dados viram um Star Schema na camada Gold: uma estrela central de pedidos cercada por clientes e produtos, pronta para voar nas consultas!",
+          "audioFile": "story_audio/s03_l03_narrador.mp3",
+          "startFrame": 595,
+          "durationFrames": 320,
+          "durationSec": 10.656
+        }
+      ]
+    },
+    {
+      "id": "chapter_4_dagster",
+      "chapter": "Capítulo 4",
+      "title": "Maestro Dagster, Lineage e os Guardiões",
+      "durationInFrames": 682,
+      "lines": [
+        {
+          "speaker": "narrador",
+          "speakerName": "Lucas (Engenheiro)",
+          "text": "O maestro Dagster rege a orquestra inteira e desenha o lineage: a árvore genealógica que mostra exatamente de onde cada dado veio.",
+          "audioFile": "story_audio/s04_l01_narrador.mp3",
+          "startFrame": 8,
+          "durationFrames": 252,
+          "durationSec": 8.4
+        },
+        {
+          "speaker": "bia",
+          "speakerName": "Bia (Guia de Dados)",
+          "text": "E os três drones guardiões fazem a ronda! O de volume vigia quedas, o SLA de freshness confere se o dado está fresquinho no prazo, e o de paridade garante que todos os bancos batam centavo por centavo!",
+          "audioFile": "story_audio/s04_l02_bia.mp3",
+          "startFrame": 266,
+          "durationFrames": 389,
+          "durationSec": 12.936
+        }
+      ]
+    },
+    {
+      "id": "chapter_5_metabase",
+      "chapter": "Capítulo 5",
+      "title": "O Palco Interativo do Metabase",
+      "durationInFrames": 577,
+      "lines": [
+        {
+          "speaker": "narrador",
+          "speakerName": "Lucas (Engenheiro)",
+          "text": "Para o painel nunca travar enquanto a fábrica trabalha, a cópia validada desce para o PostgreSQL, que alimenta o Metabase com folga.",
+          "audioFile": "story_audio/s05_l01_narrador.mp3",
+          "startFrame": 8,
+          "durationFrames": 234,
+          "durationSec": 7.8
+        },
+        {
+          "speaker": "bia",
+          "speakerName": "Bia (Guia de Dados)",
+          "text": "Um clique no filtro VIP ou no período e tudo muda ao vivo: receita, ticket médio e até o LTV, que mostra quanto cada cliente gera ao longo do tempo!",
+          "audioFile": "story_audio/s05_l02_bia.mp3",
+          "startFrame": 248,
+          "durationFrames": 301,
+          "durationSec": 10.032
+        }
+      ]
+    },
+    {
+      "id": "chapter_6_howto",
+      "chapter": "Capítulo 6",
+      "title": "Três Comandos Mágicos e Robô de CI",
+      "durationInFrames": 707,
+      "lines": [
+        {
+          "speaker": "narrador",
+          "speakerName": "Lucas (Engenheiro)",
+          "text": "Quer testar na sua máquina? São só três comandos: make up sobe tudo, make materialize roda um novo lote e make time-travel abre a máquina do tempo.",
+          "audioFile": "story_audio/s06_l01_narrador.mp3",
+          "startFrame": 8,
+          "durationFrames": 345,
+          "durationSec": 11.496
+        },
+        {
+          "speaker": "bia",
+          "speakerName": "Bia (Guia de Dados)",
+          "text": "E o GitHub Actions faz o CI, nosso robô inspetor na nuvem que testa cada mudança antes de ir para o ar. Seu Open Lakehouse open source está pronto para brilhar!",
+          "audioFile": "story_audio/s06_l02_bia.mp3",
+          "startFrame": 359,
+          "durationFrames": 320,
+          "durationSec": 10.656
+        }
+      ]
+    }
+  ]
+}
